@@ -94,3 +94,33 @@ Requires `VITE_API_URL` in `web/.env` pointing at the Go server.
 - `$src` / `$src/*` is a TS path alias for `src/` (see `tsconfig.app.json`); use it instead of deep relative imports.
 - `routes/login/auth.ts` is the only API client code so far: `post()` wraps `fetch`, throws on non-2xx using the server's `{"error": "..."}` shape, `authFetch()` attaches the bearer token and auto-logs-out on 401.
 - Formatting: tabs, single quotes, no trailing commas, 100 print width (`prettier.config.js`) — run `bun run format` rather than hand-formatting.
+
+## Deployment (Supabase + Vercel + GitHub Pages)
+
+Three separate pieces, each with its own origin:
+
+- **Database** — Supabase Postgres. Load `schema.sql` then the seeds (same order as local; skip `demo-data.sql`).
+- **API** — the Go `api/index.go` handler on Vercel, project root `server/`.
+- **Web** — `web/dist` as a static site on GitHub Pages via `.github/workflows/pages.yml`.
+
+Because the client is on `github.io` and the API on `vercel.app`, every request is cross-origin:
+the Vercel project needs `CORS_ORIGINS=https://<user>.github.io` or the browser blocks it. Auth is a
+bearer token in `localStorage`, not a cookie, so no third-party-cookie problem.
+
+**Supabase connection string.** Use the *transaction pooler* (port 6543), not direct 5432 — serverless
+invocations would otherwise each hold a real backend and hit the connection cap. Transaction pooling
+forbids server-side prepared statements, which is already satisfied by `DefaultQueryExecMode =
+QueryExecModeSimpleProtocol` in `app.New()`; **don't remove that line** or the deployed API starts
+failing with `prepared statement already exists`. `MaxConns = 3` is likewise deliberate.
+
+**RLS has no policies.** `schema.sql` enables row-level security on every table but defines no policies,
+so the app works only because it connects as the table *owner* (`postgres`), and owners bypass RLS.
+Load the schema as `postgres` on Supabase and connect as the same role. Don't point the API at a
+lesser role (or add `FORCE ROW LEVEL SECURITY`) without writing policies first — every query would
+silently return zero rows. Ownership is currently enforced in the SQL (`WHERE user_id = $2`), not by RLS.
+
+**GitHub Pages base path.** Pages serves the project at `/<repo>/`, so the build needs
+`BASE_PATH=/Nurtura/` (wired in the workflow from the repo name) which feeds `base` in
+`vite.config.ts`. Local dev and any root-domain host leave it unset. `VITE_API_URL` is baked in at
+build time from the repository *variable* of the same name — changing the API URL means re-running the
+workflow, not just editing a setting.

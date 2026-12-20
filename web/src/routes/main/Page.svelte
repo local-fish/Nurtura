@@ -9,6 +9,7 @@
 	import Onboarding from '../onboarding/Page.svelte';
 	import InputData from '../input/Page.svelte';
 	import Grafik from '../grafik/Page.svelte';
+	import Paspor from '../paspor/Page.svelte';
 	import QuickActions from './components/QuickActions.svelte';
 	import {
 		listPatients,
@@ -111,14 +112,25 @@
 		loadDashboard(id);
 	}
 
+	/** Re-reads just the vaccine schedule, so the "imunisasi berikutnya" card
+	 *  stays in step with changes made on the paspor page without a full reload. */
+	async function refreshVaccines() {
+		if (!activeId) return;
+		try {
+			const v = await listVaccines(activeId);
+			vaccines = v.vaccines;
+		} catch {
+			// The paspor page surfaces its own error; the card just keeps stale data.
+		}
+	}
+
 	async function markVaccineDone() {
 		if (!patient || !nextVaccine) return;
 		markingVaccine = true;
 		error = '';
 		try {
 			await completeVaccine(patient.id, nextVaccine.vaccine_id);
-			const v = await listVaccines(patient.id);
-			vaccines = v.vaccines;
+			await refreshVaccines();
 		} catch (e) {
 			error = e instanceof Error ? e.message : 'Gagal menandai imunisasi';
 		} finally {
@@ -213,6 +225,8 @@
 				onsaved={() => loadDashboard(activeId)}
 				onselectchild={(id: string) => loadDashboard(id)}
 			/>
+		{:else if active === 'paspor'}
+			<Paspor {patient} onchanged={refreshVaccines} />
 		{:else if active === 'grafik'}
 			<Grafik
 				{patient}
