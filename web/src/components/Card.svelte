@@ -19,5 +19,15 @@
 		height: 100%;
 		padding: 1rem 2rem;
 		flex: 0.5;
+		/* Lets the card shrink inside a flex/grid parent instead of forcing its
+		   content width onto the track. */
+		min-width: 0;
+	}
+
+	@media (max-width: 640px) {
+		.card {
+			padding: 1rem 1.25rem;
+			border-radius: 1.5rem;
+		}
 	}
 </style>

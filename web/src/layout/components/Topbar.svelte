@@ -333,6 +333,35 @@
 		}
 	}
 
+	@media (max-width: 480px) {
+		.topbar {
+			gap: 8px;
+			padding: 0 12px;
+		}
+		h1 {
+			font-size: 17px;
+			/* Long greetings would otherwise push the profile button off-screen. */
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.heading p {
+			font-size: 11px;
+		}
+		/* Notifications are inert for now, so they are the first thing to go when
+		   the bar runs out of room. */
+		.icon-btn {
+			display: none;
+		}
+		/* Anchor the dropdown to the viewport edge instead of letting its 248px
+		   min-width push past it. */
+		.panel {
+			min-width: 0;
+			width: calc(100vw - 24px);
+			max-width: 280px;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.chev {
 			transition: none;

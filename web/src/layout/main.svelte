@@ -63,4 +63,9 @@
 			padding: 20px 16px;
 		}
 	}
+	@media (max-width: 480px) {
+		.content {
+			padding: 16px 12px;
+		}
+	}
 </style>

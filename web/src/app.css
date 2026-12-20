@@ -43,6 +43,20 @@ button,
 input {
 	font: inherit;
 	color: inherit;
+	/* Keep inputs at >=16px: iOS Safari zooms the whole page in on focus for
+	   anything smaller, and the user never gets zoomed back out. */
+	font-size: max(1rem, 16px);
+}
+
+img,
+svg {
+	max-width: 100%;
+}
+
+/* A long unbroken string (an email, a pasted note) would otherwise set a
+   minimum width on its container and push the layout wider than the screen. */
+body {
+	overflow-wrap: break-word;
 }
 
 :focus-visible {

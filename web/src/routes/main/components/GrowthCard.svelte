@@ -22,9 +22,11 @@
 			<h2>Pertumbuhan {name}</h2>
 			<p class="updated">Pembaruan terakhir · {updatedAt}</p>
 		</div>
-		<Button style="width: 18rem" icon="arrow-up-right" onclick={onopen}>
-			<span style="font-size: 0.9rem">Lihat Grafik Lengkap</span>
-		</Button>
+		<div class="cta-slot">
+			<Button icon="arrow-up-right" onclick={onopen}>
+				<span style="font-size: 0.9rem">Lihat Grafik Lengkap</span>
+			</Button>
+		</div>
 	</header>
 	<div class="metrics">
 		{#each metrics as m}
@@ -77,6 +79,19 @@
 		justify-content: space-between;
 		align-items: flex-start;
 		gap: 16px;
+		flex-wrap: wrap;
+	}
+	.head > div {
+		min-width: 0;
+	}
+	/* Was an inline width: 18rem on the Button, which overflowed the card as soon
+	   as the viewport dropped under ~800px. Caps instead of fixes the width. */
+	.cta-slot {
+		flex-shrink: 0;
+		width: min(18rem, 100%);
+	}
+	.cta-slot :global(.btn) {
+		width: 100%;
 	}
 
 	h2 {
@@ -169,9 +184,38 @@
 		.head {
 			flex-direction: column;
 		}
+		.cta-slot {
+			width: 100%;
+		}
+		h2 {
+			font-size: 22px;
+		}
+		/* Keep the three metrics on one row — stacking them turns the card into a
+		   screen-and-a-half of scrolling. Type shrinks instead. */
+		.metrics {
+			margin-top: 20px;
+			gap: 10px;
+		}
+		.metric {
+			padding: 0 10px;
+		}
+		.value {
+			font-size: 24px;
+		}
+		.unit {
+			margin-left: 3px;
+			font-size: 12px;
+		}
+		.label {
+			font-size: 11px;
+		}
+	}
+
+	/* Below this three columns genuinely cannot hold a value, so stack. */
+	@media (max-width: 380px) {
 		.metrics {
 			grid-template-columns: 1fr;
-			gap: 18px;
+			gap: 16px;
 		}
 		.metric {
 			padding: 0;
@@ -179,7 +223,7 @@
 		.metric + .metric {
 			border-left: 0;
 			border-top: 1px solid rgba(255, 255, 255, 0.28);
-			padding-top: 18px;
+			padding-top: 16px;
 		}
 	}
 </style>

@@ -266,7 +266,7 @@
 							icon="check"
 							loading={saving}
 							fill={false}
-							style="--btn-bg: var(--teal-700); --btn-color: #fff; font-size: 0.85rem; flex: 1"
+							style="--btn-bg: var(--teal-700); --btn-color: #fff; font-size: 0.85rem"
 						>
 							Simpan data pertumbuhan
 						</Button>
@@ -531,6 +531,12 @@
 		gap: 12px;
 		margin-top: 20px;
 	}
+	/* Lives here rather than as an inline flex:1 on the Button. Once .actions
+	   flips to a column below, flex-basis resolves against the height and
+	   collapsed the button to 18px. */
+	.actions :global(button[type='submit']) {
+		flex: 1;
+	}
 
 	.alert,
 	.ok {
@@ -729,6 +735,19 @@
 		min-width: 0;
 		line-height: 1.35;
 	}
+	/* Without these the button shares the row's free space with the vaccine name
+	   and shrinks by however much that name needs, so "Tandai selesai" wrapped
+	   to two lines inside its fixed 36px box — but only on the rows with a long
+	   name, which read as arbitrary breakpoints. The name column already has
+	   min-width:0, so it absorbs the shrinking instead. */
+	.vax li :global(.btn) {
+		flex-shrink: 0;
+		white-space: nowrap;
+		/* Same outline the paspor list gives this action: the Button's default
+		   white-on-white otherwise reads as a text link, especially once the row
+		   stacks and it goes full width. */
+		border: 1px solid var(--teal-100);
+	}
 	.vax-text strong {
 		font-size: 13px;
 	}
@@ -748,6 +767,19 @@
 		}
 		.actions {
 			flex-direction: column-reverse;
+		}
+		.actions :global(button[type='submit']) {
+			flex: 0 0 auto;
+		}
+		/* A 125px button alongside the name leaves too little for the name itself
+		   at this width, so the row stacks. */
+		.vax li {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 10px;
+		}
+		.vax li :global(.btn) {
+			width: 100%;
 		}
 	}
 </style>

@@ -273,7 +273,7 @@
 								{/if}
 							</div>
 							<Button icon="check" loading={markingVaccine} onclick={markVaccineDone}>
-								Tandai Sudah Vaksin
+								Tandai sudah vaksin
 							</Button>
 						{:else}
 							<h1>Semua selesai</h1>
@@ -334,6 +334,13 @@
 		gap: 8px;
 		align-content: center;
 	}
+	/* The vaccine name was rendering at the browser default 2em, which wraps to
+	   three lines on a phone. */
+	.dashboard h1 {
+		margin: 0.4em 0;
+		font-size: 1.5rem;
+		line-height: 1.2;
+	}
 	.banner {
 		padding: 0.75rem 1rem;
 		margin: 0 1rem;
@@ -369,6 +376,10 @@
 		gap: 10px;
 		font-size: 0.9rem;
 		align-items: baseline;
+		/* A grid item defaults to min-width:auto, so the nowrap note below pins
+		   the row to its full text width and drags the card wider than the screen.
+		   Both this and .log-note's min-width are needed. */
+		min-width: 0;
 	}
 	.log-date {
 		flex-shrink: 0;
@@ -376,8 +387,35 @@
 		font-size: 0.8rem;
 	}
 	.log-note {
+		/* min-width:0 is what actually lets the ellipsis kick in: without it the
+		   flex item refuses to shrink below its text width and overflows instead. */
+		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	/* Both dashboard rows are two-column by design; below this the narrow column
+	   is too cramped to be readable, so they stack. */
+	@media (max-width: 1000px) {
+		.top,
+		.bottom {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 640px) {
+		.dashboard {
+			gap: 16px;
+			padding: 0;
+		}
+		.row {
+			gap: 16px;
+		}
+		.banner {
+			margin: 0;
+		}
+		.dashboard h1 {
+			font-size: 1.3rem;
+		}
 	}
 </style>

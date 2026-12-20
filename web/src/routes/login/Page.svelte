@@ -107,7 +107,9 @@
 	main {
 		--bg: var(--surface);
 		--accent: var(--teal-700);
-		min-height: 100vh;
+		/* dvh, not vh: on mobile browsers vh includes the collapsing address bar,
+		   which leaves the centred panel sitting too low on first paint. */
+		min-height: 100dvh;
 		display: grid;
 		place-items: center;
 		padding: 1.5rem;
@@ -202,5 +204,20 @@
 	.primary:disabled {
 		opacity: 0.6;
 		cursor: wait;
+	}
+
+	@media (max-width: 420px) {
+		main {
+			padding: 1rem;
+			/* Centring wastes the screen once the keyboard is up on register. */
+			align-content: start;
+			padding-top: 2.5rem;
+		}
+		.panel {
+			padding: 1.5rem 1.25rem;
+		}
+		h1 {
+			font-size: 1.3rem;
+		}
 	}
 </style>

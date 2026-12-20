@@ -509,11 +509,32 @@
 		}
 	}
 	@media (max-width: 640px) {
+		.panel {
+			padding: 18px 16px;
+		}
 		.toolbar {
 			align-items: stretch;
 		}
+		/* Wrap rather than scroll: a hidden third tab is easy to miss, and there
+		   are only ever three. */
 		.tabs {
-			overflow-x: auto;
+			flex-wrap: wrap;
+		}
+		.tabs button {
+			flex: 1 1 auto;
+		}
+		.tools {
+			flex-wrap: wrap;
+		}
+		.tools select,
+		.download {
+			flex: 1 1 auto;
+		}
+		.chart-head {
+			flex-wrap: wrap;
+		}
+		.latest {
+			text-align: left;
 		}
 	}
 </style>

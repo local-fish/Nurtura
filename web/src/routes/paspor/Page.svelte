@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Temporal } from '@js-temporal/polyfill';
 	import Icon from '$src/components/Icon.svelte';
+	import Button from '$src/components/Button.svelte';
 	import { listVaccines, completeVaccine, type Patient, type VaccineStatus } from '$src/lib/api';
 
 	let { patient, onchanged = () => {} }: { patient: Patient; onchanged?: () => void } = $props();
@@ -215,9 +216,15 @@
 												{#if v.completed && v.completed_at}
 													<span class="when">{dateFmt.format(new Date(v.completed_at))}</span>
 												{:else}
-													<button class="mark" disabled={marking !== 0} onclick={() => markDone(v)}>
-														{marking === v.vaccine_id ? 'Menyimpan...' : 'Tandai selesai'}
-													</button>
+													<Button
+														fill={false}
+														loading={marking === v.vaccine_id}
+														disabled={marking !== 0}
+														style="font-size: 0.8rem; height: 36px"
+														onclick={() => markDone(v)}
+													>
+														Tandai selesai
+													</Button>
 												{/if}
 											</div>
 										</li>
@@ -554,25 +561,14 @@
 		border: 1px solid var(--line);
 	}
 
-	.mark {
-		height: 32px;
-		padding: 0 12px;
+	/* The mark-done control is the shared Button, styled to match the same
+	   action on the input page. */
+	.dose-side :global(.btn) {
 		border: 1px solid var(--teal-100);
-		border-radius: 10px;
-		background: var(--surface);
-		color: var(--teal-700);
-		font-size: 0.78rem;
-		font-weight: 700;
 		white-space: nowrap;
-		cursor: pointer;
-	}
-	.mark:hover:not(:disabled) {
-		background: var(--mint-50);
-		border-color: var(--teal-600);
-	}
-	.mark:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
+		/* The shared Button's 1.25rem side padding is more than this row can
+		   spare next to a status chip. */
+		padding: 0 0.9rem;
 	}
 
 	.rail {
@@ -637,12 +633,60 @@
 		}
 	}
 	@media (max-width: 640px) {
+		.panel {
+			padding: 18px 16px;
+		}
 		.toolbar {
 			align-items: stretch;
 		}
 		.tabs {
-			overflow-x: auto;
+			flex-wrap: wrap;
 		}
+		/* Three stat tiles stay on one row — they are short enough that stacking
+		   just pushes the timeline off the first screen. */
+		.stats {
+			gap: 8px;
+			margin: 16px 0 14px;
+		}
+		.stat {
+			padding: 10px 10px;
+		}
+		.s-num {
+			font-size: 1.2rem;
+		}
+		.s-label {
+			font-size: 0.7rem;
+		}
+		/* The dose row runs name | status | button; at this width that trio
+		   overflows, so the status and action drop onto their own line. */
+		.dose {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 10px;
+		}
+		.dose-side {
+			justify-content: space-between;
+			/* Below ~340px the chip and the button no longer fit side by side, so
+			   the button drops to its own full-width line. */
+			flex-wrap: wrap;
+		}
+		.dose-side :global(.btn) {
+			flex: 1 1 auto;
+		}
+		.timeline > li {
+			grid-template-columns: 18px minmax(0, 1fr);
+			gap: 12px;
+		}
+		.timeline > li:not(:last-child)::before {
+			left: 8px;
+		}
+		.node {
+			width: 18px;
+			height: 18px;
+		}
+	}
+
+	@media (max-width: 380px) {
 		.stats {
 			grid-template-columns: minmax(0, 1fr);
 		}
